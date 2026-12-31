@@ -166,12 +166,15 @@ void main() {
       expect(toBytes(BlockSize.blockSize16, 79, m: false), [0x04, 0xf0]);
       expect(toBytes(BlockSize.blockSize16, 113, m: false), [0x07, 0x10]);
 
+      // RFC 7959 allows block numbers of up to 20 bits.
+      expect(toBytes(BlockSize.blockSize16, 26387, m: false), [6, 0x71, 0x30]);
+      expect(toBytes(BlockSize.blockSize16, 1048575, m: false), [
+        0xff,
+        0xff,
+        0xf0,
+      ]);
       expect(
-        () => toBytes(BlockSize.blockSize16, 26387, m: false),
-        throwsA(isA<UnknownCriticalOptionException>()),
-      );
-      expect(
-        () => toBytes(BlockSize.blockSize16, 1048575, m: false),
+        () => toBytes(BlockSize.blockSize16, 1048576, m: false),
         throwsA(isA<UnknownCriticalOptionException>()),
       );
     });
@@ -198,12 +201,11 @@ void main() {
       testCombined(BlockSize.blockSize16, 79, m: false);
       testCombined(BlockSize.blockSize16, 113, m: false);
 
+      testCombined(BlockSize.blockSize16, 26387, m: false);
+      testCombined(BlockSize.blockSize16, 1048575, m: false);
+
       expect(
-        () => testCombined(BlockSize.blockSize16, 26387, m: false),
-        throwsA(isA<UnknownCriticalOptionException>()),
-      );
-      expect(
-        () => testCombined(BlockSize.blockSize16, 1048575, m: false),
+        () => testCombined(BlockSize.blockSize16, 1048576, m: false),
         throwsA(isA<UnknownCriticalOptionException>()),
       );
     });

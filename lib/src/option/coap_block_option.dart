@@ -95,7 +95,7 @@ abstract class CoapBlockOption extends IntegerOption
   bool get m => (value >> 3 & 0x1) != 0;
 
   /// Block bytes
-  Uint8Buffer get blockValueBytes => _compressValueBytes();
+  Uint8Buffer get blockValueBytes => byteValue;
 
   /// Gets the decoded block size in bytes (B).
   int get size => szx.decodedValue;
@@ -140,15 +140,6 @@ abstract class CoapBlockOption extends IntegerOption
     value |= (m ? 1 : 0) << 3;
     value |= num << 4;
     return value;
-  }
-
-  /// Strips leading zeros for 32 bit integers
-  Uint8Buffer _compressValueBytes() {
-    if (byteValue.length == 4 && byteValue[3] == 0) {
-      return Uint8Buffer()..addAll(byteValue.take(3).toList());
-    }
-
-    return byteValue;
   }
 }
 
