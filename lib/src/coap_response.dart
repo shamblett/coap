@@ -92,24 +92,15 @@ class CoapResponse extends CoapMessage {
   CoapResponse.fromParsed(
     this.responseCode, {
     required final CoapMessageType type,
-    required final int id,
-    required final Uint8Buffer token,
-    required final List<Option<Object?>> options,
-    required final Uint8Buffer? payload,
-    required final bool hasUnknownCriticalOption,
-    required final bool hasFormatError,
+    required super.id,
+    required super.token,
+    required super.options,
+    required super.payload,
+    required super.hasUnknownCriticalOption,
+    required super.hasFormatError,
     final Uri? location,
   }) : location = location ?? Uri(path: '/'),
-       super.fromParsed(
-         responseCode.coapCode,
-         type,
-         id: id,
-         token: token,
-         options: options,
-         hasUnknownCriticalOption: hasUnknownCriticalOption,
-         hasFormatError: hasFormatError,
-         payload: payload,
-       );
+       super.fromParsed(responseCode.coapCode, type);
 
   @override
   List<Option<Object?>> getAllOptions() =>
