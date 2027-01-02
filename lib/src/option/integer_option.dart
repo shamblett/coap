@@ -6,8 +6,6 @@
  * Copyright :  S.Hamblett
  */
 
-import 'dart:typed_data';
-
 import 'package:typed_data/typed_data.dart';
 
 import '../coap_media_type.dart';
@@ -21,7 +19,6 @@ import 'option.dart';
 /// Internet protocol suite.
 ///
 /// [RFC 1700]: https://www.rfc-editor.org/rfc/rfc1700
-const _networkByteOrder = Endian.big;
 
 /// Option format for non-negative integer values represented in network byte
 /// order.
@@ -63,85 +60,23 @@ abstract class IntegerOption extends Option<int> {
   IntegerOption.parse(this.type, this.byteValue)
     : value = _valueFromBytes(byteValue);
 
-  static int _valueFromBytes(final Uint8Buffer byteValue) {
-    switch (byteValue.length) {
-      case 0:
-        return 0;
-      case 1:
-        return byteValue.first;
-      case 2:
-        return ByteData.view(byteValue.buffer).getUint16(0, _networkByteOrder);
-      case 3:
-      case 4:
-        final paddedBytes = Uint8List(4)..setAll(0, byteValue);
-        return ByteData.view(
-          paddedBytes.buffer,
-        ).getUint32(0, _networkByteOrder);
-      default:
-        final paddedBytes = Uint8List(8)..setAll(0, byteValue);
-        return ByteData.view(
-          paddedBytes.buffer,
-        ).getUint64(0, _networkByteOrder);
-    }
-  }
+  /// Decodes an unsigned integer in network byte order.
+  static int _valueFromBytes(final Uint8Buffer byteValue) =>
+      byteValue.fold(0, (final value, final byte) => (value << 8) | byte);
 
-  static Uint8Buffer _bytesFromValue(final int value) {
-    final ByteData data;
-    if (value < 0 || value >= (1 << 32)) {
-      data = ByteData(8)..setUint64(0, value, _networkByteOrder);
-    } else if (value < (1 << 8)) {
-      data = ByteData(1)..setUint8(0, value);
-    } else if (value < (1 << 16)) {
-      data = ByteData(2)..setUint16(0, value, _networkByteOrder);
-    } else {
-      data = ByteData(4)..setUint32(0, value, _networkByteOrder);
-    }
-
-    return _trimData(data);
-  }
-
-  /// Trims [byteData] in accordance with [RFC 7252, section 3.2]:
+  /// Encodes [value] in network byte order.
   ///
-  /// "A sender SHOULD represent the integer with as few bytes as possible,
-  /// i.e., without leading zero bytes" (leading big endian being trailing).
-  ///
-  /// Note that a value like 256 *has* to be represented with a leading zero
-  /// byte, as otherwise the option value will be interpreted as 1 in this case.
+  /// In accordance with [RFC 7252, section 3.2], no leading zero bytes are
+  /// added, so zero is represented by an empty buffer.
   ///
   /// [RFC 7252, section 3.2]: https://www.rfc-editor.org/rfc/rfc7252#section-3.2
-  static Uint8Buffer _trimData(final ByteData byteData) {
-    final buffer = Uint8Buffer()..addAll(byteData.buffer.asUint8List());
-    while (_needsLeadingByteRemoval(buffer)) {
-      buffer.removeLast();
+  static Uint8Buffer _bytesFromValue(final int value) {
+    final bytes = <int>[];
+    for (var rest = value; rest != 0; rest >>>= 8) {
+      bytes.add(rest & 0xff);
     }
 
-    return buffer;
-  }
-
-  /// Indicates if the leading byte of a [buffer] should be removed.
-  static bool _needsLeadingByteRemoval(final Uint8Buffer buffer) =>
-      _secondLastElementIsZeroOrEmpty(buffer) && _lastElementIsZero(buffer);
-
-  /// Indicates if the last element of a [buffer] is zero.
-  ///
-  /// Returns `false`  if this [Uint8Buffer] is empty.
-  static bool _lastElementIsZero(final Uint8Buffer buffer) {
-    if (buffer.isEmpty) {
-      return false;
-    }
-
-    return buffer.last == 0;
-  }
-
-  /// Indicates if the second last element of a [buffer] is zero or not present.
-  ///
-  /// Returns `true`  if the length of this [Uint8Buffer] is less than 2.
-  static bool _secondLastElementIsZeroOrEmpty(final Uint8Buffer buffer) {
-    if (buffer.length < 2) {
-      return true;
-    }
-
-    return buffer.elementAt(buffer.length - 2) == 0;
+    return Uint8Buffer()..addAll(bytes.reversed);
   }
 }
 
