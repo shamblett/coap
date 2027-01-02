@@ -188,15 +188,14 @@ List<Option<Object?>> _uriQueriesToOptions<T extends QueryOption>(
 ) {
   final options = <Option<Object?>>[];
 
-  for (final queryParameter in uri.queryParameters.entries) {
-    final components = [queryParameter.key];
-    final value = queryParameter.value;
-
-    if (value.isNotEmpty) {
-      components.add(value);
+  // Each "&" separated argument is one option, so repeated keys have to be
+  // kept and "+" stands for itself.
+  for (final argument in uri.query.split('&')) {
+    if (argument.isEmpty) {
+      continue;
     }
 
-    final optionValue = components.map(Uri.decodeFull).join('=');
+    final optionValue = Uri.decodeComponent(argument);
 
     switch (T) {
       case const (UriQueryOption):

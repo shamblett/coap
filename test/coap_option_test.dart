@@ -143,6 +143,27 @@ void main() {
         throwsA(const TypeMatcher<UnknownCriticalOptionException>()),
       );
     });
+    test('Integer options use network byte order without leading zeros', () {
+      const cases = {
+        0: <int>[],
+        255: [0xff],
+        256: [1, 0],
+        65536: [1, 0, 0],
+        65537: [1, 0, 1],
+        65792: [1, 1, 0],
+        16777216: [1, 0, 0, 0],
+        4294967295: [0xff, 0xff, 0xff, 0xff],
+      };
+
+      for (final MapEntry(key: value, value: bytes) in cases.entries) {
+        expect(MaxAgeOption(value).byteValue, bytes, reason: '$value');
+        expect(
+          MaxAgeOption.parse(typed.Uint8Buffer()..addAll(bytes)).value,
+          value,
+          reason: '$bytes',
+        );
+      }
+    });
   });
 
   group('Block Option', () {
@@ -166,12 +187,15 @@ void main() {
       expect(toBytes(BlockSize.blockSize16, 79, m: false), [0x04, 0xf0]);
       expect(toBytes(BlockSize.blockSize16, 113, m: false), [0x07, 0x10]);
 
+      // RFC 7959 allows block numbers of up to 20 bits.
+      expect(toBytes(BlockSize.blockSize16, 26387, m: false), [6, 0x71, 0x30]);
+      expect(toBytes(BlockSize.blockSize16, 1048575, m: false), [
+        0xff,
+        0xff,
+        0xf0,
+      ]);
       expect(
-        () => toBytes(BlockSize.blockSize16, 26387, m: false),
-        throwsA(isA<UnknownCriticalOptionException>()),
-      );
-      expect(
-        () => toBytes(BlockSize.blockSize16, 1048575, m: false),
+        () => toBytes(BlockSize.blockSize16, 1048576, m: false),
         throwsA(isA<UnknownCriticalOptionException>()),
       );
     });
@@ -198,12 +222,11 @@ void main() {
       testCombined(BlockSize.blockSize16, 79, m: false);
       testCombined(BlockSize.blockSize16, 113, m: false);
 
+      testCombined(BlockSize.blockSize16, 26387, m: false);
+      testCombined(BlockSize.blockSize16, 1048575, m: false);
+
       expect(
-        () => testCombined(BlockSize.blockSize16, 26387, m: false),
-        throwsA(isA<UnknownCriticalOptionException>()),
-      );
-      expect(
-        () => testCombined(BlockSize.blockSize16, 1048575, m: false),
+        () => testCombined(BlockSize.blockSize16, 1048576, m: false),
         throwsA(isA<UnknownCriticalOptionException>()),
       );
     });

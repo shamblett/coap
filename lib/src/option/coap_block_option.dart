@@ -95,7 +95,7 @@ abstract class CoapBlockOption extends IntegerOption
   bool get m => (value >> 3 & 0x1) != 0;
 
   /// Block bytes
-  Uint8Buffer get blockValueBytes => _compressValueBytes();
+  Uint8Buffer get blockValueBytes => byteValue;
 
   /// Gets the decoded block size in bytes (B).
   int get size => szx.decodedValue;
@@ -141,15 +141,6 @@ abstract class CoapBlockOption extends IntegerOption
     value |= num << 4;
     return value;
   }
-
-  /// Strips leading zeros for 32 bit integers
-  Uint8Buffer _compressValueBytes() {
-    if (byteValue.length == 4 && byteValue[3] == 0) {
-      return Uint8Buffer()..addAll(byteValue.take(3).toList());
-    }
-
-    return byteValue;
-  }
 }
 
 class Block2Option extends CoapBlockOption {
@@ -161,11 +152,8 @@ class Block2Option extends CoapBlockOption {
   /// num - Block number
   /// szx - Block size
   /// m - More flag
-  Block2Option.fromParts(
-    final int num,
-    final BlockSize szx, {
-    final bool m = false,
-  }) : super.fromParts(BlockOptionType.block2, num, szx, m: m);
+  Block2Option.fromParts(final int num, final BlockSize szx, {super.m})
+    : super.fromParts(BlockOptionType.block2, num, szx);
 }
 
 class Block1Option extends CoapBlockOption {
@@ -177,11 +165,8 @@ class Block1Option extends CoapBlockOption {
   /// num - Block number
   /// szx - Block size
   /// m - More flag
-  Block1Option.fromParts(
-    final int num,
-    final BlockSize szx, {
-    final bool m = false,
-  }) : super.fromParts(BlockOptionType.block1, num, szx, m: m);
+  Block1Option.fromParts(final int num, final BlockSize szx, {super.m})
+    : super.fromParts(BlockOptionType.block1, num, szx);
 }
 
 class QBlock2Option extends CoapBlockOption {
@@ -193,11 +178,8 @@ class QBlock2Option extends CoapBlockOption {
   /// num - Block number
   /// szx - Block size
   /// m - More flag
-  QBlock2Option.fromParts(
-    final int num,
-    final BlockSize szx, {
-    final bool m = false,
-  }) : super.fromParts(BlockOptionType.qBlock2, num, szx, m: m);
+  QBlock2Option.fromParts(final int num, final BlockSize szx, {super.m})
+    : super.fromParts(BlockOptionType.qBlock2, num, szx);
 }
 
 class QBlock1Option extends CoapBlockOption {
@@ -209,9 +191,6 @@ class QBlock1Option extends CoapBlockOption {
   /// num - Block number
   /// szx - Block size
   /// m - More flag
-  QBlock1Option.fromParts(
-    final int num,
-    final BlockSize szx, {
-    final bool m = false,
-  }) : super.fromParts(BlockOptionType.qBlock1, num, szx, m: m);
+  QBlock1Option.fromParts(final int num, final BlockSize szx, {super.m})
+    : super.fromParts(BlockOptionType.qBlock1, num, szx);
 }

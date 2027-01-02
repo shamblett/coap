@@ -6,7 +6,6 @@
  */
 
 import 'package:meta/meta.dart';
-import 'package:typed_data/typed_buffers.dart';
 
 import 'coap_code.dart';
 import 'coap_media_type.dart';
@@ -187,22 +186,13 @@ class CoapRequest extends CoapMessage {
     this.uri,
     this.method, {
     required final CoapMessageType type,
-    required final int id,
-    required final Uint8Buffer token,
-    required final List<Option<Object?>> options,
-    required final Uint8Buffer? payload,
-    required final bool hasUnknownCriticalOption,
-    required final bool hasFormatError,
-  }) : super.fromParsed(
-         method.coapCode,
-         type,
-         id: id,
-         token: token,
-         options: options,
-         hasUnknownCriticalOption: hasUnknownCriticalOption,
-         hasFormatError: hasFormatError,
-         payload: payload,
-       );
+    required super.id,
+    required super.token,
+    required super.options,
+    required super.payload,
+    required super.hasUnknownCriticalOption,
+    required super.hasFormatError,
+  }) : super.fromParsed(method.coapCode, type);
 
   @override
   List<Option<Object?>> getAllOptions() =>
