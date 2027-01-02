@@ -1,3 +1,7 @@
+# 9.3.0
+- [PR 218](https://github.com/shamblett/coap/pull/218)
+- [PR 219](https://github.com/shamblett/coap/pull/219)
+
 # 9.2.1
 - [Issue 215](https://github.com/shamblett/coap/issues/215)
 
